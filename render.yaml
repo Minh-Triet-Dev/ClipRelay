@@ -1,0 +1,31 @@
+# Render Blueprint: New > Blueprint > chọn repo này. Render tự tạo backend theo cấu hình dưới.
+services:
+  - type: web
+    name: cliprelay-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DB_PORT
+        value: 4000
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      # Các giá trị dưới đây Render sẽ hỏi bạn nhập khi tạo Blueprint
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false

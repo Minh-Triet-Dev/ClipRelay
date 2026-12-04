@@ -71,7 +71,7 @@ ClipRelay giúp bạn chuyển văn bản, liên kết, hình ảnh và tệp gi
 
 ```bash
 # Tải mã nguồn
-git clone https://github.com/<tên-bạn>/ClipRelay.git
+git clone https://github.com/Minh-Triet-Dev/ClipRelay.git
 cd ClipRelay
 
 # Chạy backend
@@ -168,3 +168,5 @@ ClipRelay/
 | `GET` | `/api/health` | Kiểm tra máy chủ và database |
 
 Đồng bộ thời gian thực (clip, ghi chú, nét vẽ) chạy qua Socket.io.
+
+Link web thực nghiệm https://cliprelayfrontend.vercel.app/

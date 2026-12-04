@@ -1,4 +1,4 @@
-# ClipRelay v2
+# ClipRelay v2.1
 
 Clipboard đồng bộ giữa mọi thiết bị + bảng trắng ghi chú cho nhóm.
 **React (Vite) + Express + Socket.io + MySQL/TiDB.**
@@ -9,9 +9,18 @@ Clipboard đồng bộ giữa mọi thiết bị + bảng trắng ghi chú cho n
 - Ghim, tìm kiếm, lọc (ghim / liên kết / ảnh & file), copy ảnh, xem ảnh phóng to, thu gọn / xem thêm đoạn dài.
 - Hẹn giờ tự xoá (10 phút / 1 giờ / 1 ngày), xoá tất cả clip chưa ghim, tự dọn clip quá 30 ngày.
 - Hiện các thiết bị đang online, đổi tên thiết bị bất kỳ lúc nào.
+- **Gõ xong bấm `Enter` để gửi**, `Shift+Enter` xuống dòng (điện thoại: Enter xuống dòng, dùng nút Gửi).
+- **Bảng vẽ** kiểu Excalidraw trong mỗi phòng: bút vẽ tay, đường thẳng, mũi tên, chữ nhật, elip, tẩy, hoàn tác (`Ctrl+Z`), xoá hết; nhiều người vẽ cùng lúc thấy nhau ngay; **Lưu ảnh / Copy ảnh / Gửi vào Clipboard** (ảnh 1920×1080, nền trắng).
+- **Tài khoản**: bấm tên ở góc phải để đổi mật khẩu hoặc xoá tài khoản (xoá luôn clip, file, phòng, ghi chú, nét vẽ).
 - Bảng trắng nhóm: tạo phòng, gửi link `?board=MÃ`, khách vào bằng tên không cần tài khoản; thêm, sửa, đổi màu, kéo thả ghi chú; thấy ai đang online.
 - Giao diện sáng / tối, responsive, thanh điều hướng dưới cùng trên điện thoại.
 - Server tự tạo và nâng cấp bảng khi khởi động, không cần chạy SQL tay.
+
+## Cập nhật lên v2.1 (không cần xoá / tạo lại Vercel, Render)
+1. Chép đè code mới vào thư mục dự án cũ (giữ nguyên thư mục `.git` và các file `.env`).
+2. `git add .` → `git commit -m "v2.1: Enter gửi, bảng vẽ, tài khoản"` → `git push`.
+3. Vercel và Render tự deploy lại. **Không cần đổi biến môi trường nào.**
+4. Database: server **tự tạo thêm 1 bảng mới `board_drawings`** (lưu nét vẽ) khi khởi động; dữ liệu cũ không bị đụng tới, không phải chạy SQL.
 
 ## Đã sửa so với bản cũ
 - Upload file `.json` bị lỗi (JSON parser "ăn" mất nội dung) → đã sửa.

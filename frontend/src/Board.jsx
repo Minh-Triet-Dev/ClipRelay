@@ -1,8 +1,9 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { ArrowLeft, DoorOpen, Link as LinkIcon, Plus, StickyNote, Trash2, Users, X, Check } from 'lucide-react';
+import { ArrowLeft, Check, DoorOpen, Link as LinkIcon, PenLine, Plus, StickyNote, Trash2, Users, X } from 'lucide-react';
 import { API_URL, createRoom, deleteRoom, myRooms } from './api';
 import { Avatar, Confirm, useToast } from './ui.jsx';
+import DrawPad from './Draw.jsx';
 import { copyText } from './utils';
 
 const COLORS = ['#FDE68A', '#A7F3D0', '#93C5FD', '#F0ABFC', '#FCA5A5', '#FDBA74'];
@@ -33,6 +34,8 @@ export default function Board({ username, token }) {
   const [joined, setJoined] = useState(false);
   const [roomName, setRoomName] = useState('');
   const [notes, setNotes] = useState([]);
+  const [drawing, setDrawing] = useState([]);
+  const [mode, setMode] = useState('notes'); // 'notes' | 'draw'
   const [people, setPeople] = useState([]);
   const [color, setColor] = useState(COLORS[0]);
   const [online, setOnline] = useState(false);
@@ -67,8 +70,8 @@ export default function Board({ username, token }) {
       setOnline(true);
       s.emit('join', { code: room, name: nickRef.current.trim() || 'Ẩn danh' }, (r) => {
         setBusy(false);
-        if (r?.error) { s.disconnect(); return setErr(r.error); }
-        setCode(room); setRoomName(r.roomName || ''); setNotes(r.notes); setJoined(true);
+        if (r?.error) { s.disconnect(); setJoined(false); return setErr(r.error); }
+        setCode(room); setRoomName(r.roomName || ''); setNotes(r.notes); setDrawing(r.drawing || []); setJoined(true);
       });
     });
     s.on('disconnect', () => setOnline(false));
@@ -83,7 +86,11 @@ export default function Board({ username, token }) {
     s.on('note:edit', ({ id, text }) => setNotes((p) => p.map((n) => (n.id === id ? { ...n, text } : n))));
     s.on('note:color', ({ id, color: c }) => setNotes((p) => p.map((n) => (n.id === id ? { ...n, color: c } : n))));
     s.on('note:delete', ({ id }) => setNotes((p) => p.filter((n) => n.id !== id)));
-  }, []);
+    s.on('draw:add', (el) => setDrawing((p) => (p.some((x) => x.id === el.id) ? p : [...p, el])));
+    s.on('draw:remove', ({ ids }) => setDrawing((p) => p.filter((e) => !ids.includes(e.id))));
+    s.on('draw:clear', () => setDrawing([]));
+    s.on('draw:full', () => toast('Bảng vẽ đã đầy, hãy xoá bớt hoặc xoá hết để vẽ tiếp', 'error'));
+  }, [toast]);
 
   // Có sẵn ?board=MÃ và đã có tên -> vào phòng luôn
   useEffect(() => {
@@ -93,7 +100,7 @@ export default function Board({ username, token }) {
 
   function leave() {
     sock.current?.disconnect(); sock.current = null;
-    setJoined(false); setNotes([]); setPeople([]); setErr('');
+    setJoined(false); setNotes([]); setDrawing([]); setMode('notes'); setPeople([]); setErr('');
     if (new URLSearchParams(location.search).get('board') && token) history.replaceState(null, '', '/');
   }
 
@@ -155,6 +162,11 @@ export default function Board({ username, token }) {
     setNotes((p) => p.map((x) => (x.id === n.id ? { ...x, color: next } : x)));
     sock.current?.emit('note:color', { id: n.id, color: next });
   }, []);
+
+  // Nét vẽ: hiện ngay trên máy mình, gửi cho cả phòng
+  const onDrawAdd = useCallback((el) => { setDrawing((p) => [...p, el]); sock.current?.emit('draw:add', el); }, []);
+  const onDrawRemove = useCallback((ids) => { setDrawing((p) => p.filter((e) => !ids.includes(e.id))); sock.current?.emit('draw:remove', { ids }); }, []);
+  const onDrawClear = useCallback(() => { setDrawing([]); sock.current?.emit('draw:clear'); }, []);
 
   async function share() {
     if (await copyText(`${location.origin}/?board=${code}`)) { setCopied(true); toast('Đã copy link mời', 'success'); setTimeout(() => setCopied(false), 1500); }
@@ -218,14 +230,21 @@ export default function Board({ username, token }) {
           <Users size={15} />
           <div className="dev-stack">{uniq.slice(0, 5).map((p) => <Avatar key={p} name={p} size={24} ring />)}{uniq.length > 5 && <span className="avatar more-av">+{uniq.length - 5}</span>}</div>
         </div>
-        <div className="swatches" role="radiogroup" aria-label="Màu ghi chú mới">
-          {COLORS.map((c) => <button key={c} role="radio" aria-checked={c === color} aria-label="Chọn màu" className={c === color ? 'sw on' : 'sw'} style={{ background: c }} onClick={() => setColor(c)} />)}
+        <div className="seg seg-sm" role="tablist" aria-label="Chế độ bảng">
+          <button role="tab" aria-label="Ghi chú" aria-selected={mode === 'notes'} className={mode === 'notes' ? 'on' : ''} onClick={() => setMode('notes')}><StickyNote size={15} /><span className="hide-sm">Ghi chú</span></button>
+          <button role="tab" aria-label="Vẽ" aria-selected={mode === 'draw'} className={mode === 'draw' ? 'on' : ''} onClick={() => setMode('draw')}><PenLine size={15} /><span className="hide-sm">Vẽ</span></button>
         </div>
-        <button className="btn btn-soft btn-sm" onClick={share}>{copied ? <Check size={15} /> : <LinkIcon size={15} />}<span className="hide-sm">{copied ? 'Đã copy' : 'Mời'}</span></button>
-        <button className="btn btn-primary btn-sm" onClick={add}><Plus size={16} />Ghi chú</button>
+        {mode === 'notes' && (
+          <div className="swatches" role="radiogroup" aria-label="Màu ghi chú mới">
+            {COLORS.map((c) => <button key={c} role="radio" aria-checked={c === color} aria-label="Chọn màu" className={c === color ? 'sw on' : 'sw'} style={{ background: c }} onClick={() => setColor(c)} />)}
+          </div>
+        )}
+        <button className="btn btn-soft btn-sm" onClick={share} aria-label="Copy link mời vào phòng">{copied ? <Check size={15} /> : <LinkIcon size={15} />}<span className="hide-sm">{copied ? 'Đã copy' : 'Mời'}</span></button>
+        {mode === 'notes' && <button className="btn btn-primary btn-sm" onClick={add}><Plus size={16} />Ghi chú</button>}
       </div>
 
-      <div className="canvas">
+      {mode === 'draw' && <DrawPad elements={drawing} onAdd={onDrawAdd} onRemove={onDrawRemove} onClear={onDrawClear} token={token} room={code} active />}
+      <div className="canvas" hidden={mode !== 'notes'}>
         <div className="surface" ref={surface} style={{ width: SURFACE.w, height: SURFACE.h }}>
           {notes.map((n) => <Note key={n.id} n={n} onDragStart={onDragStart} onDragMove={onDragMove} onDragEnd={onDragEnd} onEdit={onEdit} onDelete={onDelete} onColor={onColor} />)}
         </div>

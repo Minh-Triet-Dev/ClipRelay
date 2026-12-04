@@ -34,7 +34,11 @@ router.post('/', requireAuth, async (req, res) => {
 router.delete('/:code', requireAuth, async (req, res) => {
   try {
     const [r] = await pool.query('DELETE FROM rooms WHERE code = ? AND owner_id = ?', [req.params.code, req.userId]);
-    if (r.affectedRows) await pool.query('DELETE FROM board_notes WHERE board_code = ?', [req.params.code]);
+    if (r.affectedRows) {
+      await pool.query('DELETE FROM board_notes WHERE board_code = ?', [req.params.code]);
+      await pool.query('DELETE FROM board_drawings WHERE board_code = ?', [req.params.code]);
+      req.app.get('io')?.of('/board').in(req.params.code).disconnectSockets(true);
+    }
     res.json({ ok: true });
   } catch (e) { fail(res, e); }
 });

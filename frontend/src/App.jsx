@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from 'react';
-import { ClipboardList, Eye, EyeOff, LayoutDashboard, LogOut, Moon, Sun, Zap, ShieldCheck, Layers } from 'lucide-react';
+import { ClipboardList, Eye, EyeOff, LayoutDashboard, Layers, LogOut, Moon, ShieldCheck, Sun, UserRound, Zap } from 'lucide-react';
 import Stream from './Stream.jsx';
 import Board from './Board.jsx';
+import Account from './Account.jsx';
 import { login, register } from './api';
 import { Avatar, Logo, ToastProvider, useToast } from './ui.jsx';
 import { useTheme } from './utils';
@@ -90,7 +91,8 @@ function AuthScreen({ onAuthed }) {
   );
 }
 
-function Shell({ token, username, onLogout }) {
+function Shell({ token, username, onLogout, onDeleted }) {
+  const [account, setAccount] = useState(false);
   const [tab, setTab] = useState(() => (new URLSearchParams(location.search).get('board') ? 'board' : 'clips'));
   const toast = useToast();
   const expired = useCallback(() => { toast('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại', 'error'); onLogout(); }, [onLogout, toast]);
@@ -107,8 +109,9 @@ function Shell({ token, username, onLogout }) {
         </nav>
         <div className="top-right">
           <ThemeButton />
-          <div className="user-chip" title={username}><Avatar name={username} size={26} /><span>{username}</span></div>
-          <button className="icon-btn" onClick={onLogout} aria-label="Đăng xuất" title="Đăng xuất"><LogOut size={18} /></button>
+          <button className="user-chip" onClick={() => setAccount(true)} title="Tài khoản của bạn" aria-label="Mở tài khoản"><Avatar name={username} size={26} /><span>{username}</span></button>
+          <button className="icon-btn only-sm" onClick={() => setAccount(true)} aria-label="Tài khoản" title="Tài khoản"><UserRound size={18} /></button>
+          <button className="icon-btn hide-sm" onClick={onLogout} aria-label="Đăng xuất" title="Đăng xuất"><LogOut size={18} /></button>
         </div>
       </header>
 
@@ -116,6 +119,8 @@ function Shell({ token, username, onLogout }) {
         <div className="pane" hidden={tab !== 'clips'}><Stream token={token} active={tab === 'clips'} onExpired={expired} /></div>
         <div className="pane" hidden={tab !== 'board'}><Board username={username} token={token} /></div>
       </main>
+
+      {account && <Account token={token} username={username} onLogout={onLogout} onDeleted={onDeleted} onClose={() => setAccount(false)} />}
 
       <nav className="nav-mobile" aria-label="Điều hướng">
         {tabs.map(([k, label, I]) => (
@@ -156,7 +161,7 @@ function Root() {
     );
   }
   if (!token) return <AuthScreen onAuthed={onAuthed} />;
-  return <Shell token={token} username={username} onLogout={onLogout} />;
+  return <Shell token={token} username={username} onLogout={onLogout} onDeleted={onLogout} />;
 }
 
 export default function App() {

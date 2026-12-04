@@ -16,6 +16,7 @@ const pool = require('./db');
 const authRoutes = require('./routes/auth');
 const clipsRoutes = require('./routes/clips');
 const attachBoard = require('./board');
+const { userExists } = require('./middleware/auth');
 
 const app = express();
 const server = http.createServer(app);
@@ -32,6 +33,7 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: corsOrigin, exposedHeaders: ['Content-Disposition'] }));
 
 const io = new Server(server, { cors: { origin: corsOrigin } });
+app.set('io', io); // để các route (xoá tài khoản, xoá phòng) ngắt kết nối socket
 
 // Route upload dùng express.raw nên PHẢI đặt trước express.json(),
 // nếu không file .json tải lên sẽ bị json parser "ăn" mất nội dung.
@@ -60,11 +62,13 @@ app.use((err, req, res, next) => {
 });
 
 // ---- Socket: xác thực JWT ----
-io.use((socket, next) => {
+io.use(async (socket, next) => {
   const token = socket.handshake.auth?.token;
   if (!token) return next(new Error('Thiếu token'));
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
+    // Token còn hạn nhưng tài khoản đã bị xoá -> không cho kết nối
+    if (!(await userExists(payload.userId))) return next(new Error('Token không hợp lệ (tài khoản không còn tồn tại)'));
     socket.userId = payload.userId;
     socket.username = payload.username;
     socket.deviceName = String(socket.handshake.auth?.deviceName || 'Thiết bị').slice(0, 64);
@@ -164,10 +168,11 @@ setInterval(async () => {
     await pool.query('DELETE FROM clip_items WHERE pinned = 0 AND created_at < NOW() - INTERVAL 30 DAY');
     await pool.query('DELETE FROM clip_files WHERE clip_id NOT IN (SELECT id FROM clip_items)');
     await pool.query('DELETE FROM board_notes WHERE updated_at < NOW() - INTERVAL 7 DAY');
+    await pool.query('DELETE FROM board_drawings WHERE updated_at < NOW() - INTERVAL 7 DAY');
   } catch (err) { console.error('Cleanup error:', err); }
 }, 60 * 1000).unref();
 
-attachBoard(io, pool);
+const board = attachBoard(io, pool);
 
 const PORT = process.env.PORT || 4000;
 pool.init()
@@ -177,5 +182,6 @@ pool.init()
 // Tắt êm khi Render restart / deploy
 process.on('SIGTERM', () => {
   console.log('Đang tắt server…');
-  io.close(() => pool.end().finally(() => process.exit(0)));
+  // Lưu nét vẽ chưa kịp ghi trước khi tắt
+  board.flushAll().catch(console.error).finally(() => io.close(() => pool.end().finally(() => process.exit(0))));
 });

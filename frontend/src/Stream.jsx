@@ -10,6 +10,8 @@ import { colorFor, copyImageBlob, copyText, dayLabel, fmtSize, isImage, isPhone,
 
 const DEVICE_KEY = 'cs_device_name';
 const MAX_FILE = 4 * 1024 * 1024;
+// Điện thoại / máy tính bảng: Enter xuống dòng (đã có nút Gửi). Máy tính: Enter gửi, Shift+Enter xuống dòng.
+const IS_TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const FILTERS = [['all', 'Tất cả'], ['pinned', 'Đã ghim'], ['links', 'Liên kết'], ['files', 'Ảnh & file']];
 
 const DeviceIcon = ({ name, size = 16 }) => (isPhone(name) ? <Smartphone size={size} /> : <Laptop size={size} />);
@@ -313,7 +315,11 @@ export default function Stream({ token, active, onExpired }) {
           )}
           <textarea
             ref={taRef} rows={1} value={draft} onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return; // không chen ngang khi đang gõ dấu tiếng Việt
+              if ((IS_TOUCH && !e.ctrlKey && !e.metaKey) || (e.shiftKey && !e.ctrlKey && !e.metaKey)) return; // xuống dòng
+              e.preventDefault(); send();
+            }}
             placeholder="Gõ chữ, dán ảnh (Ctrl+V) hoặc kéo file vào đây…"
             aria-label="Nội dung cần gửi"
           />
@@ -334,7 +340,7 @@ export default function Stream({ token, active, onExpired }) {
               </label>
             </div>
             <div className="composer-right">
-              <span className="kbd-hint hide-sm"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
+              {!IS_TOUCH && <span className="kbd-hint hide-sm"><kbd>Enter</kbd> gửi · <kbd>Shift</kbd>+<kbd>Enter</kbd> xuống dòng</span>}
               <button className="btn btn-primary" onClick={send} disabled={!draft.trim()}><Send size={16} />Gửi<span className="hide-sm"> tới mọi thiết bị</span></button>
             </div>
           </div>

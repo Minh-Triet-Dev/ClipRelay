@@ -61,6 +61,11 @@ pool.init = async () => {
     author VARCHAR(24) NOT NULL DEFAULT 'Ẩn danh',
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_board (board_code))`);
+  // Nét vẽ của bảng vẽ: mỗi phòng 1 dòng JSON (server gom lại rồi ghi, không ghi từng nét)
+  await pool.query(`CREATE TABLE IF NOT EXISTS board_drawings (
+    board_code VARCHAR(8) PRIMARY KEY,
+    data MEDIUMTEXT NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)`);
 };
 
 module.exports = pool;

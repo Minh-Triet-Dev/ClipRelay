@@ -23,6 +23,8 @@ async function request(path, { token, ...options } = {}) {
 const body = (o) => JSON.stringify(o);
 export const register = (username, password) => request('/api/auth/register', { method: 'POST', body: body({ username, password }) });
 export const login = (username, password) => request('/api/auth/login', { method: 'POST', body: body({ username, password }) });
+export const changePassword = (token, currentPassword, newPassword) => request('/api/auth/password', { token, method: 'POST', body: body({ currentPassword, newPassword }) });
+export const deleteAccount = (token, password) => request('/api/auth/account', { token, method: 'DELETE', body: body({ password }) });
 export const fetchClips = (token) => request('/api/clips', { token });
 export const myRooms = (token) => request('/api/rooms', { token });
 export const createRoom = (token, name) => request('/api/rooms', { token, method: 'POST', body: body({ name }) });

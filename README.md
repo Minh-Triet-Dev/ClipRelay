@@ -1,134 +1,170 @@
-# ClipRelay v2.1
+<h1 align="center">ClipRelay</h1>
 
-Clipboard đồng bộ giữa mọi thiết bị + bảng trắng ghi chú cho nhóm.
-**React (Vite) + Express + Socket.io + MySQL/TiDB.**
+<p align="center">
+  Đồng bộ clipboard giữa mọi thiết bị và cộng tác nhóm trên bảng trắng, ngay trên trình duyệt.
+</p>
+
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" />
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-%E2%89%A518-339933?logo=nodedotjs&logoColor=white" />
+  <img alt="Socket.io" src="https://img.shields.io/badge/Socket.io-4-010101?logo=socketdotio&logoColor=white" />
+  <img alt="MySQL / TiDB" src="https://img.shields.io/badge/MySQL%20%2F%20TiDB-compatible-4479A1?logo=mysql&logoColor=white" />
+</p>
+
+<p align="center">
+  <img src="docs/images/clipboard.png" alt="Giao diện Clipboard" width="860" />
+</p>
+
+## Giới thiệu
+
+ClipRelay giúp bạn chuyển văn bản, liên kết, hình ảnh và tệp giữa máy tính và điện thoại gần như tức thì, mà không cần cài đặt hay tự nhắn tin cho chính mình. Ứng dụng có thêm bảng trắng thời gian thực để cả nhóm cùng dán ghi chú và vẽ phác thảo.
 
 ## Tính năng
-- Đăng ký / đăng nhập; gửi chữ, ảnh, file (≤ 4MB) tới mọi thiết bị, nhận ngay không cần F5.
-- Dán ảnh chụp màn hình bằng `Ctrl+V` ở bất kỳ đâu trong trang, kéo thả file, thanh tiến trình upload.
-- Ghim, tìm kiếm, lọc (ghim / liên kết / ảnh & file), copy ảnh, xem ảnh phóng to, thu gọn / xem thêm đoạn dài.
-- Hẹn giờ tự xoá (10 phút / 1 giờ / 1 ngày), xoá tất cả clip chưa ghim, tự dọn clip quá 30 ngày.
-- Hiện các thiết bị đang online, đổi tên thiết bị bất kỳ lúc nào.
-- **Gõ xong bấm `Enter` để gửi**, `Shift+Enter` xuống dòng (điện thoại: Enter xuống dòng, dùng nút Gửi).
-- **Bảng vẽ** kiểu Excalidraw trong mỗi phòng: bút vẽ tay, đường thẳng, mũi tên, chữ nhật, elip, tẩy, hoàn tác (`Ctrl+Z`), xoá hết; nhiều người vẽ cùng lúc thấy nhau ngay; **Lưu ảnh / Copy ảnh / Gửi vào Clipboard** (ảnh 1920×1080, nền trắng).
-- **Tài khoản**: bấm tên ở góc phải để đổi mật khẩu hoặc xoá tài khoản (xoá luôn clip, file, phòng, ghi chú, nét vẽ).
-- Bảng trắng nhóm: tạo phòng, gửi link `?board=MÃ`, khách vào bằng tên không cần tài khoản; thêm, sửa, đổi màu, kéo thả ghi chú; thấy ai đang online.
-- Giao diện sáng / tối, responsive, thanh điều hướng dưới cùng trên điện thoại.
-- Server tự tạo và nâng cấp bảng khi khởi động, không cần chạy SQL tay.
 
-## Cập nhật lên v2.1 (không cần xoá / tạo lại Vercel, Render)
-1. Chép đè code mới vào thư mục dự án cũ (giữ nguyên thư mục `.git` và các file `.env`).
-2. `git add .` → `git commit -m "v2.1: Enter gửi, bảng vẽ, tài khoản"` → `git push`.
-3. Vercel và Render tự deploy lại. **Không cần đổi biến môi trường nào.**
-4. Database: server **tự tạo thêm 1 bảng mới `board_drawings`** (lưu nét vẽ) khi khởi động; dữ liệu cũ không bị đụng tới, không phải chạy SQL.
+**Clipboard đồng bộ**
+- Gửi chữ, link, ảnh và tệp (tối đa 4MB) tới mọi thiết bị đang đăng nhập, nhận ngay không cần tải lại trang.
+- Dán ảnh chụp màn hình bằng `Ctrl+V`, kéo thả tệp, có thanh tiến trình khi tải lên.
+- Ghim, tìm kiếm, lọc theo loại (đã ghim, liên kết, ảnh và tệp), xem ảnh phóng to, copy ảnh.
+- Hẹn giờ tự xoá (10 phút, 1 giờ, 1 ngày), xoá nhanh các clip chưa ghim.
+- Hiển thị các thiết bị đang online, đặt tên cho từng thiết bị.
+- `Enter` để gửi, `Shift+Enter` để xuống dòng.
 
-## Đã sửa so với bản cũ
-- Upload file `.json` bị lỗi (JSON parser "ăn" mất nội dung) → đã sửa.
-- Kéo ghi chú bị lệch khi cuộn / có thanh phía trên; ghi chú người khác thêm vào cướp focus → đã sửa.
-- Mỗi phím gõ ghi 1 lần vào DB → giờ gộp sau 200ms.
-- Cột `TEXT` có thể tràn khi có nhiều emoji → giới hạn lại 15.000 ký tự.
-- Thay `prompt()` / `alert()` bằng hộp thoại và thông báo đẹp.
-- Bảo mật: `helmet`, kiểm tra màu hợp lệ, giới hạn tốc độ gửi, hạn mức file 100MB / tài khoản, bắt buộc `JWT_SECRET`, tự đăng xuất khi token hết hạn, CORS hỗ trợ ký tự `*`.
+**Bảng trắng cộng tác**
+- Tạo phòng và mời bằng link hoặc mã phòng. Khách vào chỉ cần nhập tên, không cần tài khoản.
+- **Ghi chú dán:** thêm, sửa, đổi màu, kéo thả, mọi người cùng thấy theo thời gian thực.
+- **Bảng vẽ:** bút vẽ tay, đường thẳng, mũi tên, hình chữ nhật, hình elip, tẩy, hoàn tác (`Ctrl+Z`), xoá hết.
+- Lưu bảng vẽ thành ảnh PNG 1920×1080, copy ảnh, hoặc gửi thẳng vào Clipboard.
 
----
+**Tài khoản và giao diện**
+- Đăng ký, đăng nhập, đổi mật khẩu, xoá tài khoản cùng toàn bộ dữ liệu.
+- Giao diện sáng và tối, hiển thị tốt trên điện thoại.
 
-## 1. Chạy trên máy (local)
+## Ảnh minh hoạ
 
-Cần Node.js 18+ và một database MySQL tương thích (dùng luôn TiDB Cloud ở mục 2, hoặc MySQL / XAMPP có sẵn trên máy).
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/whiteboard-notes.png" alt="Bảng trắng với ghi chú" /></td>
+    <td width="50%"><img src="docs/images/whiteboard-draw.png" alt="Bảng vẽ ở chế độ tối" /></td>
+  </tr>
+  <tr>
+    <td align="center">Ghi chú dán trên bảng trắng</td>
+    <td align="center">Bảng vẽ (chế độ tối)</td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/images/mobile.png" alt="Giao diện trên điện thoại" width="280" /></p>
+
+## Công nghệ
+
+| Thành phần | Công nghệ |
+|---|---|
+| Giao diện | React 18, Vite, Lucide Icons |
+| Máy chủ | Node.js, Express, Socket.io |
+| Cơ sở dữ liệu | MySQL tương thích (TiDB Cloud, MySQL, MariaDB) |
+| Xác thực | JWT, bcrypt |
+| Triển khai | Vercel (frontend), Render (backend), TiDB Cloud (database) |
+
+## Bắt đầu nhanh
+
+**Yêu cầu:** Node.js 18 trở lên và một database MySQL tương thích.
 
 ```bash
-# Terminal 1 - backend
-cd backend
-cp .env.example .env        # Windows: copy .env.example .env
-# mở .env, điền DB_* và đổi JWT_SECRET (xem mục 2)
-npm install
-npm run dev                 # thấy "Server đang chạy tại cổng 4000"
+# Tải mã nguồn
+git clone https://github.com/<tên-bạn>/ClipRelay.git
+cd ClipRelay
 
-# Terminal 2 - frontend
+# Chạy backend
+cd backend
+cp .env.example .env      # Windows: copy .env.example .env, rồi điền thông tin database
+npm install
+npm run dev               # http://localhost:4000
+
+# Chạy frontend (mở terminal khác)
 cd frontend
 cp .env.example .env
 npm install
-npm run dev                 # mở http://localhost:5173
+npm run dev               # http://localhost:5173
 ```
 
-Dùng MySQL / XAMPP local: `DB_HOST=localhost`, `DB_PORT=3306`, `DB_SSL=false`, và tạo DB trước: `CREATE DATABASE cliprelay;`.
+Server tự tạo các bảng cần thiết khi khởi động, bạn không phải chạy SQL thủ công. Bạn chỉ cần tạo sẵn một database trống, ví dụ `CREATE DATABASE cliprelay;`.
 
-Muốn thử đồng bộ giữa 2 thiết bị: mở `http://<IP-máy-bạn>:5173` trên điện thoại cùng wifi, đồng thời thêm `http://<IP-máy-bạn>:5173` vào `CLIENT_ORIGIN` trong `backend/.env` và đặt `VITE_API_URL=http://<IP-máy-bạn>:4000` trong `frontend/.env`.
+## Cấu hình
 
-## 2. Tạo database trên TiDB Cloud
-1. Vào <https://tidbcloud.com>, đăng ký, tạo cluster miễn phí (Starter), chọn region gần bạn (vd Singapore).
-2. Mở cluster → **SQL Editor** (hoặc dùng client bất kỳ) → chạy: `CREATE DATABASE cliprelay;`
-3. Bấm **Connect** → tạo / đặt mật khẩu → ghi lại: Host, Port (4000), User, Password.
-   - **User phải có prefix**, dạng `xxxxxxxx.root`, không phải chỉ `root`.
-4. Điền vào `backend/.env`:
-   ```
-   DB_HOST=gateway01.xxxx.prod.aws.tidbcloud.com
-   DB_PORT=4000
-   DB_USER=xxxxxxxx.root
-   DB_PASSWORD=...
-   DB_NAME=cliprelay
-   DB_SSL=true
-   JWT_SECRET=<chuỗi ngẫu nhiên dài, tạo bằng lệnh bên dưới>
-   ```
-   Tạo `JWT_SECRET`: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+**Backend** (`backend/.env`)
 
-## 3. Đẩy code lên GitHub
-```bash
-cd clipboard-sync
-git init
-git add .
-git commit -m "ClipRelay v2"
-git branch -M main
-git remote add origin https://github.com/<tên-bạn>/clipboard-sync.git
-git push -u origin main
-```
-`.gitignore` đã loại `.env` và `node_modules`, **không bao giờ commit `.env`** vì có mật khẩu DB.
-
-## 4. Deploy backend lên Render
-Cách A (thủ công):
-1. <https://render.com> → **New → Web Service** → chọn repo GitHub.
-2. **Root Directory**: `backend` · **Build Command**: `npm install` · **Start Command**: `npm start` · **Instance Type**: Free.
-3. Mục **Environment** thêm:
-
-| Biến | Giá trị |
+| Biến | Mô tả |
 |---|---|
-| `DB_HOST` `DB_USER` `DB_PASSWORD` | lấy từ TiDB |
-| `DB_PORT` | `4000` |
-| `DB_NAME` | `cliprelay` |
-| `DB_SSL` | `true` |
-| `JWT_SECRET` | chuỗi bí mật dài (khác với local) |
-| `CLIENT_ORIGIN` | tạm để `http://localhost:5173`, **sau khi có URL Vercel thì đổi** |
+| `PORT` | Cổng máy chủ (mặc định `4000`) |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Thông tin kết nối database |
+| `DB_SSL` | `true` với TiDB Cloud, `false` với MySQL chạy trên máy |
+| `JWT_SECRET` | Chuỗi bí mật ký token, tối thiểu 16 ký tự (bắt buộc) |
+| `CLIENT_ORIGIN` | Địa chỉ frontend được phép gọi API, nhiều địa chỉ cách nhau bằng dấu phẩy, hỗ trợ ký tự `*` |
 
-4. Deploy xong có URL dạng `https://cliprelay-api.onrender.com`. Mở `.../api/health`, thấy `{"ok":true,"db":true}` là backend và DB đã thông.
+**Frontend** (`frontend/.env`)
 
-Cách B (nhanh hơn): **New → Blueprint** → chọn repo, Render đọc file `render.yaml` và chỉ hỏi các giá trị DB.
-
-> Gói Free của Render **ngủ sau 15 phút không ai dùng**, lần mở đầu tiên sẽ chờ khoảng 30-60 giây. Có thể dùng UptimeRobot (miễn phí) ping `/api/health` mỗi 5 phút để giữ máy thức.
-
-## 5. Deploy frontend lên Vercel
-1. <https://vercel.com> → **Add New → Project** → chọn repo.
-2. **Root Directory**: `frontend` (Framework tự nhận Vite; Build `npm run build`, Output `dist`).
-3. **Environment Variables**: `VITE_API_URL` = URL Render (không có `/` cuối).
-4. Deploy. Ghi lại URL, ví dụ `https://cliprelay.vercel.app`.
-
-## 6. Nối hai bên (bước hay bị quên)
-Quay lại Render → Environment → sửa `CLIENT_ORIGIN` = URL Vercel (không có `/` cuối) → Render tự deploy lại.
-Muốn cho cả bản preview của Vercel: `CLIENT_ORIGIN=https://cliprelay.vercel.app,https://cliprelay-*.vercel.app`.
-Mỗi lần đổi `VITE_API_URL` trên Vercel phải **Redeploy** thì mới có hiệu lực.
-
-## Lỗi thường gặp
-| Triệu chứng | Cách xử lý |
+| Biến | Mô tả |
 |---|---|
-| Đăng nhập báo "Không kết nối được máy chủ" | Render đang ngủ (đợi 30-60s thử lại) hoặc `VITE_API_URL` sai |
-| Console có lỗi CORS | `CLIENT_ORIGIN` chưa khớp URL Vercel (sai http/https hoặc thừa dấu `/`) |
-| Render log: `Access denied for user` | `DB_USER` thiếu prefix `xxxx.` của TiDB |
-| Render log: `connect ... SSL` / `ECONNRESET` | Đặt `DB_SSL=true`, kiểm tra host và port 4000 |
-| Server thoát ngay với "Thiếu JWT_SECRET" | Chưa đặt `JWT_SECRET` (≥ 16 ký tự) |
-| Mất kết nối liên tục | Render Free đang ngủ / đang deploy lại; đợi hoặc dùng UptimeRobot |
+| `VITE_API_URL` | Địa chỉ backend, ví dụ `http://localhost:4000` |
 
-## Cấu trúc
+## Triển khai
+
+Hướng dẫn từng bước đưa ứng dụng lên mạng bằng TiDB Cloud, Render và Vercel, cách cập nhật phiên bản và xử lý lỗi thường gặp nằm ở **[docs/DEPLOY.md](docs/DEPLOY.md)**. Repo cũng có sẵn `render.yaml` để tạo backend trên Render bằng Blueprint.
+
+## Cấu trúc dự án
+
 ```
-backend/   Express + Socket.io + MySQL (src/server.js, board.js, db.js, routes/)
-frontend/  React + Vite (src/App.jsx, Stream.jsx, Board.jsx, styles.css)
-render.yaml  Blueprint cho Render
+ClipRelay/
+├── backend/
+│   └── src/
+│       ├── server.js        # Khởi tạo Express, Socket.io, dọn dẹp định kỳ
+│       ├── board.js         # Bảng trắng: ghi chú và bảng vẽ thời gian thực
+│       ├── db.js            # Kết nối database, tự tạo bảng
+│       ├── middleware/      # Xác thực JWT
+│       └── routes/          # auth, clips, files, rooms
+├── frontend/
+│   └── src/
+│       ├── App.jsx          # Đăng nhập, khung ứng dụng
+│       ├── Stream.jsx       # Trang Clipboard
+│       ├── Board.jsx        # Phòng bảng trắng và ghi chú
+│       ├── Draw.jsx         # Bảng vẽ
+│       ├── Account.jsx      # Đổi mật khẩu, xoá tài khoản
+│       └── styles.css
+├── docs/                    # Tài liệu và ảnh minh hoạ
+└── render.yaml              # Cấu hình Blueprint cho Render
 ```
+
+## Giới hạn và quy tắc dữ liệu
+
+| Hạng mục | Giá trị |
+|---|---|
+| Kích thước mỗi tệp | 4MB |
+| Dung lượng tệp mỗi tài khoản | 100MB |
+| Độ dài mỗi clip chữ | 15.000 ký tự |
+| Clip thường | Tự xoá sau 30 ngày (clip đã ghim được giữ lại) |
+| Ghi chú và nét vẽ trên bảng trắng | Tự xoá sau 7 ngày không ai chỉnh sửa |
+| Số phòng mỗi tài khoản | 20 |
+| Dữ liệu bảng vẽ mỗi phòng | Tối đa khoảng 1,5MB hoặc 3.000 nét |
+
+## Bảo mật
+
+- Mật khẩu được băm bằng bcrypt, phiên đăng nhập dùng JWT có hạn 30 ngày.
+- Có giới hạn tần suất đăng nhập và tải tệp, CORS chỉ cho các địa chỉ được cấu hình, thêm `helmet` cho các header bảo mật.
+- Chỉ ảnh định dạng an toàn mới được xem trực tiếp, các loại tệp khác luôn ở chế độ tải xuống.
+- Máy chủ kiểm tra lại toàn bộ dữ liệu bảng vẽ và ghi chú, không tin dữ liệu từ trình duyệt.
+
+> **Lưu ý:** nội dung clip được lưu trong database ở dạng văn bản thường, chưa mã hoá đầu cuối. Hãy cân nhắc trước khi dùng cho thông tin quá nhạy cảm.
+
+## API chính
+
+| Phương thức | Đường dẫn | Mô tả |
+|---|---|---|
+| `POST` | `/api/auth/register`, `/api/auth/login` | Đăng ký, đăng nhập |
+| `POST` | `/api/auth/password` | Đổi mật khẩu |
+| `DELETE` | `/api/auth/account` | Xoá tài khoản |
+| `GET` | `/api/clips` | Lấy danh sách clip |
+| `POST`, `GET` | `/api/files`, `/api/files/:id` | Tải lên và tải xuống tệp |
+| `GET`, `POST`, `DELETE` | `/api/rooms` | Quản lý phòng bảng trắng |
+| `GET` | `/api/health` | Kiểm tra máy chủ và database |
+
+Đồng bộ thời gian thực (clip, ghi chú, nét vẽ) chạy qua Socket.io.

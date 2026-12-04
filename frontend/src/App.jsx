@@ -38,10 +38,10 @@ function AuthScreen({ onAuthed }) {
   }
 
   const features = [
-    [Zap, 'Tức thì', 'Dán ở máy này, nhận ở máy kia chỉ sau vài trăm mili-giây.'],
-    [Layers, 'Chữ, ảnh, file', 'Ctrl+V cả ảnh chụp màn hình, kéo thả file đến 4MB.'],
-    [LayoutDashboard, 'Bảng trắng nhóm', 'Ghi chú màu, kéo thả, cả nhóm cùng thấy ngay.'],
-    [ShieldCheck, 'Tự dọn dẹp', 'Hẹn giờ tự xoá, clip cũ tự biến mất sau 30 ngày.']
+    [Zap, 'Đồng bộ tức thời', 'Nội dung xuất hiện trên mọi thiết bị của bạn ngay khi gửi, không cần tải lại trang.'],
+    [Layers, 'Đa dạng định dạng', 'Hỗ trợ văn bản, liên kết, hình ảnh và tệp đến 4MB, kể cả ảnh chụp màn hình.'],
+    [LayoutDashboard, 'Cộng tác nhóm', 'Bảng trắng với ghi chú và công cụ vẽ, cả nhóm cùng làm việc theo thời gian thực.'],
+    [ShieldCheck, 'Chủ động kiểm soát dữ liệu', 'Đặt hẹn giờ tự xoá cho nội dung nhạy cảm; dữ liệu cũ được dọn tự động sau 30 ngày.']
   ];
 
   return (
@@ -49,8 +49,8 @@ function AuthScreen({ onAuthed }) {
       <div className="auth-top"><ThemeButton /></div>
       <section className="auth-hero">
         <div className="brand big"><Logo size={44} /><span>Clip<b>Relay</b></span></div>
-        <h1>Một khung chung<br />cho <em>mọi thiết bị</em> của bạn.</h1>
-        <p>Dán ở đây, nhận ở kia. Không cần cáp, không cần app, không cần gửi cho chính mình qua chat nữa.</p>
+        <h1>Mọi thiết bị của bạn,<br /><em>một clipboard duy nhất.</em></h1>
+        <p>Chuyển văn bản, liên kết, hình ảnh và tệp tin giữa máy tính và điện thoại gần như tức thì. Cộng tác cùng nhóm trên bảng trắng theo thời gian thực. Chạy ngay trên trình duyệt, không cần cài đặt.</p>
         <ul className="feature-list">
           {features.map(([I, t, d]) => (
             <li key={t}><span className="feature-ico"><I size={18} /></span><div><b>{t}</b><span>{d}</span></div></li>
@@ -64,8 +64,8 @@ function AuthScreen({ onAuthed }) {
             <button role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'on' : ''} onClick={() => { setMode('login'); setError(''); }}>Đăng nhập</button>
             <button role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'on' : ''} onClick={() => { setMode('register'); setError(''); }}>Tạo tài khoản</button>
           </div>
-          <h2>{mode === 'login' ? 'Chào mừng trở lại' : 'Bắt đầu miễn phí'}</h2>
-          <p className="muted">{mode === 'login' ? 'Đăng nhập để mở clipboard của bạn.' : 'Chỉ cần tên đăng nhập và mật khẩu.'}</p>
+          <h2>{mode === 'login' ? 'Đăng nhập vào ClipRelay' : 'Tạo tài khoản ClipRelay'}</h2>
+          <p className="muted">{mode === 'login' ? 'Truy cập clipboard đồng bộ của bạn.' : 'Đăng ký trong chưa đầy một phút, chỉ cần tên đăng nhập và mật khẩu.'}</p>
 
           <form onSubmit={submit} className="form">
             <label className="field">
@@ -84,7 +84,7 @@ function AuthScreen({ onAuthed }) {
               {loading ? <span className="spin" /> : null}{loading ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
             </button>
           </form>
-          <p className="fine">Đăng nhập cùng một tài khoản trên PC, laptop và điện thoại để chia sẻ chung một dòng nội dung.</p>
+          <p className="fine">Sử dụng cùng một tài khoản trên mọi thiết bị để đồng bộ clipboard của bạn.</p>
         </div>
       </section>
     </div>
@@ -151,7 +151,7 @@ function Root() {
         <header className="topbar">
           <div className="brand"><Logo /><span>Clip<b>Relay</b></span></div>
           <div className="top-right">
-            <span className="muted hide-sm">Bạn đang vào với tư cách khách</span>
+            <span className="muted hide-sm">Bạn đang tham gia với tư cách khách</span>
             <ThemeButton />
             <a className="btn btn-soft" href="/">Đăng nhập</a>
           </div>
